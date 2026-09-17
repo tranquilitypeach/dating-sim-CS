@@ -1,3 +1,10 @@
+// features to add -- adding players name
+// more dialogue and story
+// finish Jai's route
+// add more sound effects and music
+// add more graphics 
+// polish up UI 
+
 let LucasAffection = 0;
 let JamesAffection = 0;
 let JaiAffection   = 0;
@@ -7,16 +14,12 @@ let dialogueIndex = 0;
 let shownText     = "";
 let charIndex     = 0;
 let currentScene;
-
-// --- GAME STATE: "title" | "game" | "end" ---
 let gameState = "title";
-
-// --- SPRITE / BG SYSTEM ---
 let sprites     = {};
 let backgrounds = {};
 let currentBg   = "";
 
-// --- MUSIC SYSTEM ---
+// music 
 let musicTracks  = {};
 let currentTrack = "";
 let fadeOutTrack = "";
@@ -24,18 +27,18 @@ let fadeInTrack  = "";
 let fadeProgress = 1;
 let FADE_SPEED   = 0.008;
 
-// --- SFX ---
+// sound fx 
 let sfxChoice;
 let sfxRain;
 
-// --- AFFECTION POPUP ---
-let affectionPopup = { visible: false, alpha: 0, amount: 0, negative: false };
+// fun fonts
+let uiFont; 
+let dialogueFont; 
 
-// --- GLITCH EFFECT ---
+// cool features
+let affectionPopup = { visible: false, alpha: 0, amount: 0, negative: false };
 let glitchEffect = { active: false, timer: 0, duration: 250 };
 let glitchChars  = "!@#$%^&*<>?/\\|~`0123456789ABCXZ♥★☆∞≠±§";
-
-// --- ERROR MSG ---
 let errorMsg  = { visible: false, alpha: 0, lines: [], charIdx: 0, timer: 0 };
 let errorPool = [
   ["ERROR: affection.value = undefined", "> rerouting emotional input...", "[ ♥ restored ]"],
@@ -45,7 +48,6 @@ let errorPool = [
   ["CRITICAL: heart.rate spiking",       "> attempting cooldown...",       "[ failed. continuing. ]"]
 ];
 
-// --- TITLE SCREEN ---
 let titleParticles  = [];
 let titleGlitchTimer = 0;
 let titleErrorMsg   = { visible: false, lines: [], charIdx: 0, timer: 0, alpha: 255 };
@@ -55,19 +57,15 @@ let titleErrorPool  = [
   ["LOADING: route_selection.js",      "> compiling emotional data...", "[ press any key ]"]
 ];
 
-// --- END CARD ---
 let endCardAlpha  = 0;
 let endCardFadeIn = false;
 let endCardTimer  = 0;
 
-// ============================================================
-// SCENES
-// ============================================================
+
 let scenes = {
 
-  // ----------------------------------------------------------
   // INTRO
-  // ----------------------------------------------------------
+
   intro: {
     bg:    "blackBoard",
     music: "mainTheme",
@@ -114,10 +112,7 @@ let scenes = {
     choices:  [],
     nextAuto: "scene2"
   },
-
-  // ----------------------------------------------------------
   // SCENE 2
-  // ----------------------------------------------------------
   scene2: {
     lines: [
       { speaker: "James", text: "Hey, you two are in my group right?", sprite: "james1" },
@@ -1558,6 +1553,10 @@ let scenes = {
 
 
 function preload() {
+
+  dialogueFont = loadFont("assets/Quicksand/static/Quicksand-Regular.ttf");
+  uiFont = loadFont("assets/Share_Tech_Mono/ShareTechMono-Regular.ttf");
+
   backgrounds["blackBoard"] = loadImage("assets/profBackground.png");
   backgrounds["blossoms"] = loadImage("assets/blossom.png");
   backgrounds["classroom"] = loadImage("assets/classroom.png");
@@ -1604,29 +1603,25 @@ function preload() {
   sprites["jai2"]    = loadImage("assets/Untitled_Artwork-2.png");
   sprites["jai3"]    = loadImage("assets/Untitled_Artwork-3.png");
 
-
   sfxChoice = loadSound("assets/shine_se.mp3");
-  sfxRain   = loadSound("assets/rain_sfx.mp3");
-
   musicTracks["mainTheme"]  = loadSound("assets/main_theme.wav");
-  musicTracks["jamesTheme"] = loadSound("assets/jamesMusic.wav");
-  musicTracks["endTheme"]   = loadSound("assets/end_screen_music.wav");
-
-
 }
 
+function startGame() {
+  userStartAudio(); 
+  gameState = "game";
+  currentScene = scenes.intro;
+  dialogueIndex = 0;
+  shownText = ""; charIndex = 0;
+  createButtons();
+  if (currentScene.music) startCrossfade(currentScene.music);
+}
 
-  sfxChoice = loadSound("assets/shine_se.mp3"); 
-  sfxRain = loadSound("assets/rain_sfx.mp3");
-
-  musicTracks["mainTheme"]  = loadSound("assets/main_theme.wav");
-  musicTracks["jamesTheme"] = loadSound("assets/jamesMusic.wav");
-  musicTracks["endTheme"]   = loadSound("assets/end_screen_music.wav");
-
+  
 
 function setup() {
   createCanvas(windowWidth, windowHeight);
-  textFont("Trebuchet MS");
+  textFont(dialogueFont); 
   textSize(24);
   for (let i = 0; i < 60; i++) titleParticles.push(newParticle());
   spawnTitleError();
@@ -1637,7 +1632,6 @@ function draw() {
   else if (gameState === "game")  drawGame();
   else if (gameState === "end")   drawEndCard();
 }
-
 
 
 function newParticle() {
@@ -1690,7 +1684,7 @@ function drawTitleScreen() {
 
   textSize(18); textStyle(ITALIC);
   fill(200, 160, 180, 180);
-  text("CS 105 FINAL PROJECT BY MANNAT KAUR", windowWidth/2, windowHeight/2-30);
+  text("MANNAT KAUR", windowWidth/2, windowHeight/2-30);
   textStyle(NORMAL);
 
   let pulse = (sin(frameCount * 0.05) + 1) / 2;
@@ -1722,8 +1716,6 @@ function drawTitleErrorMsg() {
   fill(180, 255, 180, titleErrorMsg.alpha);
   text(shown, bx+12, by+10, 336, 60);
 }
-
-
 
 function drawGame() {
   if (currentScene && currentScene.bg) currentBg = currentScene.bg;
@@ -1770,7 +1762,7 @@ function drawGame() {
 
 
 function drawEndCard() {
-  if (sfxRain && sfxRain.isPlaying()) sfxRain.stop();
+  if (sfxRain && sfxRain.isPlaying()) sfxRain.st7op();
 
   background(10, 8, 15);
   let scene = currentScene;
@@ -1811,7 +1803,7 @@ function drawEndCard() {
     let pulse = (sin(frameCount*0.04)+1)/2;
     textSize(15);
     fill(180, 150, 165, (100+pulse*80)*(endCardAlpha/255));
-    text("— press any key to return to title —", windowWidth/2, windowHeight*0.82);
+    text("— press any key to return to title screen —", windowWidth/2, windowHeight*0.82);
   }
 }
 
@@ -1824,7 +1816,7 @@ function drawDialogue() {
 
   if (line.sprite && sprites[line.sprite]) image(sprites[line.sprite], 215, -50, 1106, 1030);
 
-  fill(240, 165, 190, 200);
+  fill(114, 191, 194, 220);
   strokeWeight(2); stroke(77, 36, 49, 240);
   rect((windowWidth-boxWidth)/2, y, boxWidth, boxHeight, 26);
 
@@ -1835,6 +1827,7 @@ function drawDialogue() {
 
   stroke(51, 39, 33); strokeWeight(3);
   textAlign(LEFT, TOP); textSize(19);
+  textFont(dialogueFont);
   let displayText;
   if (line.type === "thought") {
     displayText = "(" + shownText + ")";
@@ -1851,7 +1844,7 @@ function drawChoices() { for (let b of buttons) drawButton(b); }
 
 function drawButton(b) {
   if (b.locked) {
-    fill(200, 200, 200, 190); stroke(150, 150, 150, 180); strokeWeight(2);
+    fill(200, 200, 200); stroke(150, 150, 150); strokeWeight(2);
     rect(b.x, b.y, b.w, b.h, 10);
     let lx = b.x+24, ly = b.y+b.h/2-2;
     noFill(); stroke(120, 120, 120, 200); strokeWeight(2);
@@ -1859,6 +1852,7 @@ function drawButton(b) {
     fill(120, 120, 120, 200); noStroke();
     rect(lx-7, ly-1, 14, 11, 2);
     fill(130, 130, 130, 200); textSize(20); noStroke();
+    textFont(uiFont);
     textAlign(LEFT, CENTER); textStyle(ITALIC);
     text("...", b.x+42, b.y+b.h/2); textStyle(NORMAL);
   } else {
@@ -1869,19 +1863,22 @@ function drawButton(b) {
       for (let i=5;i>0;i--) { stroke(255,170,210,50); strokeWeight(3+i+pulse); rect(b.x,b.y,b.w,b.h,17); }
       stroke(255,255,255,200); strokeWeight(2+pulse); noFill(); rect(b.x,b.y,b.w,b.h,14);
     }
-    if (hit(b)) fill(240,180,200,180); else fill(240,165,190,150);
+    if (hit(b)) fill(240,180,200); else fill(240,165,190);
     stroke(90,40,60,180); strokeWeight(2);
     rect(b.x, b.y, b.w, b.h, 10);
     fill(77,36,49,230); textSize(22); noStroke();
     textAlign(CENTER, CENTER); textStyle(NORMAL);
+    textFont(uiFont);
     text(b.label, b.x+b.w/2, b.y+b.h/2);
   }
 }
 
 function drawNameBox(name, x, y) {
   let space = 10; textSize(20);
+  textFont (dialogueFont);
   let w = textWidth(name)+space*2, h = 30;
-  stroke(94, 25, 52); strokeWeight(3); fill(255, 245, 249);
+  stroke(94, 25, 52); strokeWeight(4); fill(255, 245, 249);
+  textStyle(BOLD);
   rect(x, y, w, h, 10);
   fill(55, 28, 40); noStroke(); textAlign(LEFT, CENTER);
   text(name, x+space, y+h/2); textSize(24);
